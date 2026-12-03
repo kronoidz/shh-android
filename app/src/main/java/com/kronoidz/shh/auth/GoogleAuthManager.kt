@@ -1,6 +1,7 @@
 package com.kronoidz.shh.auth
 
 import android.content.Context
+import android.util.Log
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
@@ -47,13 +48,21 @@ class GoogleAuthManager(
             authResult.user ?: error("Firebase authentication returned no user")
         }
                 .recoverCatching { throwable ->
+                    Log.e(TAG, "Google Sign-In failed", throwable)
                     when (throwable) {
-                        is GetCredentialCancellationException ->
-                                throw IllegalStateException("Google Sign-In cancelled.", throwable)
+                        is GetCredentialCancellationException -> {
+                            val detail =
+                                    throwable.errorMessage?.toString()?.takeIf { it.isNotBlank() }
+                            throw IllegalStateException(
+                                    detail?.let { "Google Sign-In cancelled: $it" }
+                                            ?: "Google Sign-In cancelled.",
+                                    throwable,
+                            )
+                        }
                         is GetCredentialException ->
                                 throw IllegalStateException(
                                         throwable.errorMessage?.toString()
-                                                ?: "Google Sign-In failed.",
+                                                ?: "${throwable::class.java.simpleName}: Google Sign-In failed.",
                                         throwable,
                                 )
                         else -> throw throwable
@@ -64,5 +73,9 @@ class GoogleAuthManager(
     suspend fun signOut() {
         firebaseAuth.signOut()
         runCatching { credentialManager.clearCredentialState(ClearCredentialStateRequest()) }
+    }
+
+    companion object {
+        private const val TAG = "GoogleAuthManager"
     }
 }
