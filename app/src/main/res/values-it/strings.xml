@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">shh</string>
+    <string name="tile_label">Cassaforte shh</string>
+    <string name="tile_subtitle">Sblocca cassaforte</string>
+
+    <!-- Common actions -->
+    <string name="action_cancel">Annulla</string>
+    <string name="action_close">Chiudi</string>
+    <string name="action_copy">Copia</string>
+    <string name="action_edit">Modifica</string>
+    <string name="action_delete">Elimina</string>
+    <string name="action_clear">Cancella</string>
+    <string name="action_sign_out">Esci</string>
+    <string name="action_show_password">Mostra password</string>
+    <string name="action_hide_password">Nascondi password</string>
+    <string name="action_reveal">Mostra</string>
+    <string name="action_hide">Nascondi</string>
+
+    <!-- Tabs -->
+    <string name="tab_passwords">Password</string>
+    <string name="tab_notes">Note</string>
+
+    <!-- Login screen -->
+    <string name="login_tagline">Cassaforte zero-knowledge per password e note segrete.\nTutto viene cifrato sul tuo dispositivo prima della sincronizzazione.</string>
+    <string name="login_signing_in">Accesso in corso…</string>
+    <string name="login_sign_in_google">Accedi con Google</string>
+
+    <!-- Master Password Setup screen -->
+    <string name="setup_title">Crea Password Principale</string>
+    <string name="setup_subtitle">Accesso effettuato come %1$s. La tua Password Principale genera la chiave di cifratura con Argon2id e non lascia mai questo dispositivo.</string>
+    <string name="setup_default_user">utente Google</string>
+    <string name="setup_password_label">Password Principale (min. 8 caratteri)</string>
+    <string name="setup_confirm_password_label">Conferma Password Principale</string>
+    <string name="setup_enable_biometrics">Abilita sblocco rapido con biometria / credenziali dispositivo (Android Keystore)</string>
+    <string name="setup_deriving_key">Derivazione chiave (Argon2id)…</string>
+    <string name="setup_create_vault">Crea Cassaforte Cifrata</string>
+
+    <!-- Master Password Unlock screen -->
+    <string name="unlock_title">Sblocca shh</string>
+    <string name="unlock_with_biometrics">Sblocca con biometria</string>
+    <string name="master_password_label">Password Principale</string>
+    <string name="unlock_enable_biometrics">Abilita sblocco rapido con biometria / credenziali dispositivo</string>
+    <string name="unlock_unlocking">Sblocco in corso…</string>
+    <string name="unlock_with_master_password">Sblocca con Password Principale</string>
+
+    <!-- Vault Home screen -->
+    <string name="cd_lock_vault">Blocca cassaforte</string>
+    <string name="cd_sign_out">Esci</string>
+    <string name="cd_add_password">Aggiungi password</string>
+    <string name="cd_add_note">Aggiungi nota</string>
+    <string name="cd_clear_search">Cancella ricerca</string>
+    <string name="cd_copy_password">Copia password</string>
+    <string name="search_passwords_placeholder">Cerca password per titolo…</string>
+    <string name="search_notes_placeholder">Cerca note per titolo…</string>
+    <string name="empty_search_passwords">Nessuna password corrispondente trovata.</string>
+    <string name="empty_search_notes">Nessuna nota corrispondente trovata.</string>
+    <string name="empty_passwords">Nessuna password.\nTocca + per aggiungere una password cifrata.</string>
+    <string name="empty_notes">Nessuna nota segreta.\nTocca + per aggiungere una nota cifrata.</string>
+    <string name="sync_queued_offline">In coda offline</string>
+    <string name="sync_cached">In cache</string>
+    <string name="sync_synced">Sincronizzato</string>
+    <string name="note_subtitle_tap_to_reveal">Nota cifrata • Tocca per mostrare</string>
+    <string name="snackbar_password_copied">Password copiata in modo sicuro</string>
+    <string name="snackbar_item_copied">%1$s copiato in modo sicuro</string>
+
+    <!-- Item Detail dialog -->
+    <string name="delete_dialog_title">Eliminare l\'elemento?</string>
+    <string name="delete_dialog_message">\"%1$s\" verrà rimosso da tutti i dispositivi sincronizzati.</string>
+    <string name="field_username">Nome utente</string>
+    <string name="field_password">Password</string>
+    <string name="field_url">URL / App</string>
+    <string name="field_note">Nota</string>
+    <string name="action_copy_note">Copia Nota</string>
+    <string name="cd_copy_field">Copia %1$s</string>
+
+    <!-- Item Editor sheet -->
+    <string name="editor_edit_password">Modifica Password</string>
+    <string name="editor_edit_note">Modifica Nota</string>
+    <string name="editor_new_password">Nuova Password</string>
+    <string name="editor_new_note">Nuova Nota Segreta</string>
+    <string name="editor_title_label">Titolo</string>
+    <string name="editor_username_label">Nome utente / Email (opzionale)</string>
+    <string name="editor_password_label">Password</string>
+    <string name="editor_generate_password">Genera password sicura</string>
+    <string name="editor_url_label">URL / App (opzionale)</string>
+    <string name="editor_note_content_label">Contenuto Nota Segreta</string>
+    <string name="editor_save_encrypted">Cifra e Salva</string>
+
+    <!-- Overlay Vault sheet & activity -->
+    <string name="overlay_title">Accesso Rapido shh</string>
+    <string name="overlay_waiting_biometrics">In attesa di autenticazione biometrica…</string>
+    <string name="overlay_biometric_cancelled">Autenticazione biometrica annullata.</string>
+    <string name="overlay_use_master_password">Usa invece la Password Principale</string>
+    <string name="overlay_deriving_key">Derivazione chiave…</string>
+    <string name="overlay_unlock_vault">Sblocca Cassaforte</string>
+    <string name="overlay_needs_setup">Accedi e configura prima la tua Password Principale in shh.</string>
+    <string name="overlay_open_main_app">Apri shh</string>
+    <string name="overlay_filter_placeholder">Filtra per titolo…</string>
+    <string name="overlay_no_matching_passwords">Nessuna password corrispondente</string>
+    <string name="overlay_no_matching_notes">Nessuna nota corrispondente</string>
+    <string name="overlay_no_passwords">Nessuna password nella cassaforte</string>
+    <string name="overlay_no_notes">Nessuna nota nella cassaforte</string>
+    <string name="toast_password_copied">Password copiata</string>
+    <string name="toast_note_copied">Nota copiata</string>
+    <string name="clipboard_password_label">Password %1$s</string>
+
+    <!-- ViewModel, Auth & Biometric messages -->
+    <string name="error_google_signin_failed">Accesso con Google non riuscito.</string>
+    <string name="error_google_signin_cancelled">Accesso con Google annullato.</string>
+    <string name="error_google_signin_cancelled_detail">Accesso con Google annullato: %1$s</string>
+    <string name="error_google_signin_failed_detail">%1$s: Accesso con Google non riuscito.</string>
+    <string name="error_firebase_not_configured">Firebase non è ancora configurato. Sostituisci app/google-services.json con il file di configurazione del tuo progetto Firebase.</string>
+    <string name="error_firebase_no_user">L\'autenticazione Firebase non ha restituito alcun utente</string>
+    <string name="error_master_password_length">La Password Principale deve contenere almeno 8 caratteri.</string>
+    <string name="error_passwords_mismatch">Le password non corrispondono.</string>
+    <string name="error_init_vault">Impossibile inizializzare la cassaforte.</string>
+    <string name="error_incorrect_master_password">Password Principale errata.</string>
+    <string name="error_biometrics_unavailable">Autenticazione biometrica o con credenziali dispositivo non disponibile.</string>
+    <string name="error_biometric_reenroll">La chiave biometrica richiede una nuova registrazione con la Password Principale.</string>
+    <string name="error_biometric_unwrap_main">Impossibile decifrare la VaultKey. Sblocca con la Password Principale.</string>
+    <string name="error_biometric_unwrap_overlay">Impossibile decifrare la VaultKey. Usa la Password Principale.</string>
+    <string name="error_biometric_invalidated">Chiave biometrica invalidata. Inserisci la Password Principale.</string>
+    <string name="status_biometric_skipped">Cassaforte sbloccata. Registrazione biometrica saltata: %1$s</string>
+    <string name="status_biometric_enabled">Sblocco rapido biometrico abilitato.</string>
+    <string name="error_bind_vault_key">Impossibile associare la VaultKey: %1$s</string>
+    <string name="error_title_password_required">Titolo e password sono obbligatori.</string>
+    <string name="error_save_password">Impossibile salvare la password.</string>
+    <string name="error_title_note_required">Titolo e contenuto della nota sono obbligatori.</string>
+    <string name="error_save_note">Impossibile salvare la nota.</string>
+    <string name="error_delete_item">Impossibile eliminare l\'elemento.</string>
+    <string name="biometric_prompt_unlock_title">Sblocca shh</string>
+    <string name="biometric_prompt_unlock_subtitle">Autenticati per sbloccare la tua VaultKey</string>
+    <string name="biometric_prompt_enroll_title">Abilita Sblocco Rapido</string>
+    <string name="biometric_prompt_enroll_subtitle">Associa la tua VaultKey alla biometria del dispositivo</string>
+    <string name="biometric_prompt_skip">Salta</string>
+    <string name="biometric_prompt_overlay_title">Sblocca Cassaforte shh</string>
+    <string name="biometric_prompt_overlay_subtitle">Autenticati per accedere a password e note</string>
+    <string name="biometric_use_master_password">Usa Password Principale</string>
+    <string name="biometric_cipher_unavailable">Cifrario biometrico non disponibile</string>
+</resources>

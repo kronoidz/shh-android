@@ -25,7 +25,7 @@ class GoogleAuthManager(
         return runCatching {
             val webClientId = context.getString(R.string.default_web_client_id)
             require(!webClientId.startsWith("REPLACE_WITH_YOUR")) {
-                "Firebase is not configured yet. Replace app/google-services.json with your Firebase project's config file."
+                context.getString(R.string.error_firebase_not_configured)
             }
 
             val googleOption = GetSignInWithGoogleOption.Builder(webClientId).build()
@@ -45,7 +45,7 @@ class GoogleAuthManager(
                     )
 
             val authResult = firebaseAuth.signInWithCredential(firebaseCredential).await()
-            authResult.user ?: error("Firebase authentication returned no user")
+            authResult.user ?: error(context.getString(R.string.error_firebase_no_user))
         }
                 .recoverCatching { throwable ->
                     Log.e(TAG, "Google Sign-In failed", throwable)
@@ -54,15 +54,25 @@ class GoogleAuthManager(
                             val detail =
                                     throwable.errorMessage?.toString()?.takeIf { it.isNotBlank() }
                             throw IllegalStateException(
-                                    detail?.let { "Google Sign-In cancelled: $it" }
-                                            ?: "Google Sign-In cancelled.",
+                                    detail?.let {
+                                        context.getString(
+                                                R.string.error_google_signin_cancelled_detail,
+                                                it,
+                                        )
+                                    }
+                                            ?: context.getString(
+                                                    R.string.error_google_signin_cancelled
+                                            ),
                                     throwable,
                             )
                         }
                         is GetCredentialException ->
                                 throw IllegalStateException(
                                         throwable.errorMessage?.toString()
-                                                ?: "${throwable::class.java.simpleName}: Google Sign-In failed.",
+                                                ?: context.getString(
+                                                        R.string.error_google_signin_failed_detail,
+                                                        throwable::class.java.simpleName,
+                                                ),
                                         throwable,
                                 )
                         else -> throw throwable

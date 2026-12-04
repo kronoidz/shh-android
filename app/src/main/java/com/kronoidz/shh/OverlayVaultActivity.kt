@@ -52,12 +52,21 @@ class OverlayVaultActivity : FragmentActivity() {
                         onPasswordTap = { item ->
                             SensitiveClipboard.copy(
                                     context = this,
-                                    label = "${item.title} password",
+                                    label =
+                                            getString(
+                                                    R.string.clipboard_password_label,
+                                                    item.title,
+                                            ),
                                     secretText = item.password,
                                     sensitive = true,
                             )
                             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                                Toast.makeText(this, "Password copied", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(
+                                                this,
+                                                getString(R.string.toast_password_copied),
+                                                Toast.LENGTH_SHORT,
+                                        )
+                                        .show()
                             }
                             finishWithNoAnimation()
                         },
@@ -70,7 +79,12 @@ class OverlayVaultActivity : FragmentActivity() {
                                     sensitive = true,
                             )
                             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                                Toast.makeText(this, "Note copied", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(
+                                                this,
+                                                getString(R.string.toast_note_copied),
+                                                Toast.LENGTH_SHORT,
+                                        )
+                                        .show()
                             }
                         },
                         onSavePassword = viewModel::savePasswordItem,

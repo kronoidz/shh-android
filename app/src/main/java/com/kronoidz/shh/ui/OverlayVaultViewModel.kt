@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.kronoidz.shh.R
 import com.kronoidz.shh.ShhApplication
 import com.kronoidz.shh.crypto.VaultCrypto
 import com.kronoidz.shh.data.DecryptedVaultItem
@@ -90,13 +91,16 @@ class OverlayVaultViewModel(application: Application) : AndroidViewModel(applica
             url: String?,
     ) {
         if (title.isBlank() || password.isEmpty()) {
-            _errorMessage.value = "Title and password are required."
+            _errorMessage.value = app.getString(R.string.error_title_password_required)
             return
         }
         viewModelScope.launch {
             _errorMessage.value = null
             runCatching { sessionManager.savePasswordItem(itemId, title, username, password, url) }
-                    .onFailure { _errorMessage.value = it.message ?: "Failed to save password." }
+                    .onFailure {
+                        _errorMessage.value =
+                                it.message ?: app.getString(R.string.error_save_password)
+                    }
         }
     }
 
@@ -106,13 +110,13 @@ class OverlayVaultViewModel(application: Application) : AndroidViewModel(applica
             content: String,
     ) {
         if (title.isBlank() || content.isBlank()) {
-            _errorMessage.value = "Title and note content are required."
+            _errorMessage.value = app.getString(R.string.error_title_note_required)
             return
         }
         viewModelScope.launch {
             _errorMessage.value = null
             runCatching { sessionManager.saveNoteItem(itemId, title, content) }.onFailure {
-                _errorMessage.value = it.message ?: "Failed to save note."
+                _errorMessage.value = it.message ?: app.getString(R.string.error_save_note)
             }
         }
     }
@@ -125,7 +129,7 @@ class OverlayVaultViewModel(application: Application) : AndroidViewModel(applica
                 _expandedNoteId.value = null
             }
         }.onFailure {
-            _errorMessage.value = it.message ?: "Failed to delete item."
+            _errorMessage.value = it.message ?: app.getString(R.string.error_delete_item)
         }
     }
 
@@ -150,7 +154,7 @@ class OverlayVaultViewModel(application: Application) : AndroidViewModel(applica
         val cryptoObject = biometricManager.createDecryptCryptoObject(uid)
         if (cryptoObject == null) {
             _unlockState.value = OverlayUnlockState.MASTER_PASSWORD_FALLBACK
-            _errorMessage.value = "Biometric key invalidated. Enter Master Password."
+            _errorMessage.value = app.getString(R.string.error_biometric_invalidated)
             return
         }
 
@@ -159,8 +163,8 @@ class OverlayVaultViewModel(application: Application) : AndroidViewModel(applica
 
         val promptInfo =
                 biometricManager.buildPromptInfo(
-                        title = "Unlock shh Vault",
-                        subtitle = "Authenticate to access passwords & notes",
+                        title = app.getString(R.string.biometric_prompt_overlay_title),
+                        subtitle = app.getString(R.string.biometric_prompt_overlay_subtitle),
                 )
         biometricManager.authenticate(
                 activity = activity,
@@ -181,7 +185,8 @@ class OverlayVaultViewModel(application: Application) : AndroidViewModel(applica
                         } else {
                             biometricManager.clearBiometricVaultKey(uid)
                             _unlockState.value = OverlayUnlockState.MASTER_PASSWORD_FALLBACK
-                            _errorMessage.value = "Could not unwrap VaultKey. Use Master Password."
+                            _errorMessage.value =
+                                    app.getString(R.string.error_biometric_unwrap_overlay)
                         }
                     }
                 },
@@ -210,7 +215,7 @@ class OverlayVaultViewModel(application: Application) : AndroidViewModel(applica
                 vaultKey = sessionManager.unlockWithMasterPassword(chars)
                 _unlockState.value = OverlayUnlockState.UNLOCKED
             } catch (_: Throwable) {
-                _errorMessage.value = "Incorrect Master Password."
+                _errorMessage.value = app.getString(R.string.error_incorrect_master_password)
             } finally {
                 VaultCrypto.wipe(vaultKey)
                 VaultCrypto.wipe(chars)

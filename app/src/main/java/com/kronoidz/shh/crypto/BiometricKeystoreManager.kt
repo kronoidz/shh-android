@@ -9,6 +9,7 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import com.kronoidz.shh.R
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -97,7 +98,7 @@ class BiometricKeystoreManager(context: Context) {
     fun buildPromptInfo(
             title: String,
             subtitle: String,
-            negativeButtonText: String = "Use Master Password",
+            negativeButtonText: String = appContext.getString(R.string.biometric_use_master_password),
     ): BiometricPrompt.PromptInfo {
         val builder =
                 BiometricPrompt.PromptInfo.Builder()
@@ -131,7 +132,10 @@ class BiometricKeystoreManager(context: Context) {
                                 if (cipher != null) {
                                     onSuccess(cipher)
                                 } else {
-                                    onError(-1, "Biometric cipher unavailable")
+                                    onError(
+                                            -1,
+                                            appContext.getString(R.string.biometric_cipher_unavailable),
+                                    )
                                 }
                             }
 

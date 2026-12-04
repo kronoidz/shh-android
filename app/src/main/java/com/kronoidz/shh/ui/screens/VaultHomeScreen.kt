@@ -52,9 +52,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.kronoidz.shh.R
 import com.kronoidz.shh.data.DecryptedVaultItem
 import com.kronoidz.shh.data.VaultItemType
 import com.kronoidz.shh.ui.VaultTab
@@ -107,7 +109,7 @@ fun VaultHomeScreen(
                         title = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                        text = "shh",
+                                        text = stringResource(R.string.app_name),
                                         fontWeight = FontWeight.Bold,
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
@@ -119,12 +121,15 @@ fun VaultHomeScreen(
                         },
                         actions = {
                             IconButton(onClick = onLockVault) {
-                                Icon(Icons.Rounded.Lock, contentDescription = "Lock vault")
+                                Icon(
+                                        Icons.Rounded.Lock,
+                                        contentDescription = stringResource(R.string.cd_lock_vault),
+                                )
                             }
                             IconButton(onClick = onSignOut) {
                                 Icon(
                                         Icons.AutoMirrored.Rounded.Logout,
-                                        contentDescription = "Sign out"
+                                        contentDescription = stringResource(R.string.cd_sign_out),
                                 )
                             }
                         },
@@ -144,8 +149,13 @@ fun VaultHomeScreen(
                     Icon(
                             imageVector = Icons.Rounded.Add,
                             contentDescription =
-                                    if (activeTab == VaultTab.PASSWORDS) "Add password"
-                                    else "Add note",
+                                    stringResource(
+                                            if (activeTab == VaultTab.PASSWORDS) {
+                                                R.string.cd_add_password
+                                            } else {
+                                                R.string.cd_add_note
+                                            },
+                                    ),
                     )
                 }
             },
@@ -159,18 +169,24 @@ fun VaultHomeScreen(
                     onValueChange = onSearchQueryChange,
                     placeholder = {
                         Text(
-                                if (activeTab == VaultTab.PASSWORDS) {
-                                    "Search passwords by title…"
-                                } else {
-                                    "Search notes by title…"
-                                },
+                                stringResource(
+                                        if (activeTab == VaultTab.PASSWORDS) {
+                                            R.string.search_passwords_placeholder
+                                        } else {
+                                            R.string.search_notes_placeholder
+                                        },
+                                ),
                         )
                     },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { onSearchQueryChange("") }) {
-                                Icon(Icons.Rounded.Clear, contentDescription = "Clear search")
+                                Icon(
+                                        Icons.Rounded.Clear,
+                                        contentDescription =
+                                                stringResource(R.string.cd_clear_search),
+                                )
                             }
                         }
                     },
@@ -186,7 +202,7 @@ fun VaultHomeScreen(
                     Tab(
                             selected = activeTab == tab,
                             onClick = { onSelectTab(tab) },
-                            text = { Text(tab.label) },
+                            text = { Text(stringResource(tab.labelRes)) },
                     )
                 }
             }
@@ -198,13 +214,18 @@ fun VaultHomeScreen(
                 ) {
                     Text(
                             text =
-                                    if (searchQuery.isNotBlank()) {
-                                        "No matching ${activeTab.label.lowercase()} found."
-                                    } else if (activeTab == VaultTab.PASSWORDS) {
-                                        "No passwords yet.\nTap + to add an encrypted password."
-                                    } else {
-                                        "No secret notes yet.\nTap + to add an encrypted note."
-                                    },
+                                    stringResource(
+                                            when {
+                                                searchQuery.isNotBlank() &&
+                                                        activeTab == VaultTab.PASSWORDS ->
+                                                        R.string.empty_search_passwords
+                                                searchQuery.isNotBlank() ->
+                                                        R.string.empty_search_notes
+                                                activeTab == VaultTab.PASSWORDS ->
+                                                        R.string.empty_passwords
+                                                else -> R.string.empty_notes
+                                            },
+                                    ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -230,13 +251,19 @@ fun VaultHomeScreen(
                                             onCopyPassword = {
                                                 SensitiveClipboard.copy(
                                                         context = context,
-                                                        label = "${item.title} password",
+                                                        label =
+                                                                context.getString(
+                                                                        R.string.clipboard_password_label,
+                                                                        item.title,
+                                                                ),
                                                         secretText = item.password,
                                                         sensitive = true,
                                                 )
                                                 coroutineScope.launch {
                                                     snackbarHostState.showSnackbar(
-                                                            "Password copied securely"
+                                                            context.getString(
+                                                                    R.string.snackbar_password_copied
+                                                            )
                                                     )
                                                 }
                                             },
@@ -260,7 +287,9 @@ fun VaultHomeScreen(
                 onCopySensitive = { label, text ->
                     SensitiveClipboard.copy(context, label, text, sensitive = true)
                     coroutineScope.launch {
-                        snackbarHostState.showSnackbar("$label copied securely")
+                        snackbarHostState.showSnackbar(
+                                context.getString(R.string.snackbar_item_copied, label)
+                        )
                     }
                 },
                 onEdit = {
@@ -296,11 +325,13 @@ private fun SyncStatusChip(
         hasPendingWrites: Boolean,
 ) {
     val label =
-            when {
-                hasPendingWrites -> "Queued offline"
-                isFromCache -> "Cached"
-                else -> "Synced"
-            }
+            stringResource(
+                    when {
+                        hasPendingWrites -> R.string.sync_queued_offline
+                        isFromCache -> R.string.sync_cached
+                        else -> R.string.sync_synced
+                    },
+            )
     val icon =
             if (hasPendingWrites || isFromCache) {
                 Icons.Rounded.CloudSync
@@ -386,7 +417,7 @@ private fun PasswordRowCard(
             IconButton(onClick = onCopyPassword) {
                 Icon(
                         imageVector = Icons.Rounded.ContentCopy,
-                        contentDescription = "Copy password",
+                        contentDescription = stringResource(R.string.cd_copy_password),
                 )
             }
         }
@@ -433,7 +464,7 @@ private fun NoteRowCard(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                        text = "Encrypted note • Tap to reveal",
+                        text = stringResource(R.string.note_subtitle_tap_to_reveal),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

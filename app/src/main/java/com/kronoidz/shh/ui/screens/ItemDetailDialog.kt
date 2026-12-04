@@ -29,10 +29,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import com.kronoidz.shh.R
 import com.kronoidz.shh.data.DecryptedVaultItem
 
 @Composable
@@ -50,15 +52,20 @@ fun ItemDetailDialog(
         AlertDialog(
                 onDismissRequest = { confirmDelete = false },
                 properties = DialogProperties(securePolicy = SecureFlagPolicyCompat),
-                title = { Text("Delete item?") },
-                text = { Text("\"${item.title}\" will be removed across synced devices.") },
+                title = { Text(stringResource(R.string.delete_dialog_title)) },
+                text = { Text(stringResource(R.string.delete_dialog_message, item.title)) },
                 confirmButton = {
                     TextButton(onClick = onDelete) {
-                        Text("Delete", color = MaterialTheme.colorScheme.error)
+                        Text(
+                                stringResource(R.string.action_delete),
+                                color = MaterialTheme.colorScheme.error,
+                        )
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { confirmDelete = false }) { Text("Cancel") }
+                    TextButton(onClick = { confirmDelete = false }) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
                 },
         )
         return
@@ -78,12 +85,15 @@ fun ItemDetailDialog(
                             modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = onEdit) {
-                        Icon(Icons.Rounded.Edit, contentDescription = "Edit")
+                        Icon(
+                                Icons.Rounded.Edit,
+                                contentDescription = stringResource(R.string.action_edit),
+                        )
                     }
                     IconButton(onClick = { confirmDelete = true }) {
                         Icon(
                                 Icons.Rounded.Delete,
-                                contentDescription = "Delete",
+                                contentDescription = stringResource(R.string.action_delete),
                                 tint = MaterialTheme.colorScheme.error,
                         )
                     }
@@ -96,15 +106,19 @@ fun ItemDetailDialog(
                 ) {
                     when (item) {
                         is DecryptedVaultItem.PasswordItem -> {
+                            val usernameLabel = stringResource(R.string.field_username)
+                            val passwordLabel = stringResource(R.string.field_password)
+                            val urlLabel = stringResource(R.string.field_url)
+
                             if (!item.username.isNullOrBlank()) {
                                 DetailField(
-                                        label = "Username",
+                                        label = usernameLabel,
                                         value = item.username,
-                                        onCopy = { onCopySensitive("Username", item.username) },
+                                        onCopy = { onCopySensitive(usernameLabel, item.username) },
                                 )
                             }
                             DetailField(
-                                    label = "Password",
+                                    label = passwordLabel,
                                     value = if (revealPassword) item.password else "•".repeat(12),
                                     monospace = true,
                                     trailingExtra = {
@@ -117,22 +131,28 @@ fun ItemDetailDialog(
                                                                 Icons.Rounded.Visibility
                                                             },
                                                     contentDescription =
-                                                            if (revealPassword) "Hide"
-                                                            else "Reveal",
+                                                            stringResource(
+                                                                    if (revealPassword) {
+                                                                        R.string.action_hide
+                                                                    } else {
+                                                                        R.string.action_reveal
+                                                                    },
+                                                            ),
                                             )
                                         }
                                     },
-                                    onCopy = { onCopySensitive("Password", item.password) },
+                                    onCopy = { onCopySensitive(passwordLabel, item.password) },
                             )
                             if (!item.url.isNullOrBlank()) {
                                 DetailField(
-                                        label = "URL / App",
+                                        label = urlLabel,
                                         value = item.url,
-                                        onCopy = { onCopySensitive("URL", item.url) },
+                                        onCopy = { onCopySensitive(urlLabel, item.url) },
                                 )
                             }
                         }
                         is DecryptedVaultItem.NoteItem -> {
+                            val noteLabel = stringResource(R.string.field_note)
                             Surface(
                                     color = MaterialTheme.colorScheme.surfaceVariant,
                                     shape = MaterialTheme.shapes.medium,
@@ -149,18 +169,20 @@ fun ItemDetailDialog(
                                     modifier = Modifier.fillMaxWidth(),
                             ) {
                                 TextButton(
-                                        onClick = { onCopySensitive("Note", item.content) },
+                                        onClick = { onCopySensitive(noteLabel, item.content) },
                                 ) {
                                     Icon(Icons.Rounded.ContentCopy, contentDescription = null)
                                     Spacer(modifier = Modifier.padding(4.dp))
-                                    Text("Copy Note")
+                                    Text(stringResource(R.string.action_copy_note))
                                 }
                             }
                         }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+            confirmButton = {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
+            },
     )
 }
 
@@ -202,7 +224,10 @@ private fun DetailField(
             }
             trailingExtra?.invoke()
             IconButton(onClick = onCopy) {
-                Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy $label")
+                Icon(
+                        Icons.Rounded.ContentCopy,
+                        contentDescription = stringResource(R.string.cd_copy_field, label),
+                )
             }
         }
     }

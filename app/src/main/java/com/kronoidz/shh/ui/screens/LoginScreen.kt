@@ -21,9 +21,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.kronoidz.shh.R
 
 @Composable
 fun LoginScreen(
@@ -53,7 +55,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                    text = "shh",
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.Bold,
             )
@@ -61,8 +63,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                    text =
-                            "Zero-knowledge password & secret note vault.\nEverything is encrypted on your device before syncing.",
+                    text = stringResource(R.string.login_tagline),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -82,9 +83,9 @@ fun LoginScreen(
                             color = MaterialTheme.colorScheme.onPrimary,
                     )
                     Spacer(modifier = Modifier.width(12.dp))
-                    Text("Signing in…")
+                    Text(stringResource(R.string.login_signing_in))
                 } else {
-                    Text("Sign in with Google")
+                    Text(stringResource(R.string.login_sign_in_google))
                 }
             }
 

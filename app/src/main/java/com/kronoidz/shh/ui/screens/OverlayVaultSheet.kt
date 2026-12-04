@@ -61,6 +61,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -69,6 +70,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
+import com.kronoidz.shh.R
 import com.kronoidz.shh.data.DecryptedVaultItem
 import com.kronoidz.shh.data.VaultItemType
 import com.kronoidz.shh.ui.OverlayUnlockState
@@ -144,7 +146,7 @@ fun OverlayVaultSheet(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                        text = "shh Quick Vault",
+                        text = stringResource(R.string.overlay_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f),
@@ -163,8 +165,13 @@ fun OverlayVaultSheet(
                         Icon(
                                 imageVector = Icons.Rounded.Add,
                                 contentDescription =
-                                        if (activeTab == VaultTab.PASSWORDS) "Add password"
-                                        else "Add note",
+                                        stringResource(
+                                                if (activeTab == VaultTab.PASSWORDS) {
+                                                    R.string.cd_add_password
+                                                } else {
+                                                    R.string.cd_add_note
+                                                },
+                                        ),
                         )
                     }
                 }
@@ -180,7 +187,7 @@ fun OverlayVaultSheet(
                             CircularProgressIndicator()
                             Spacer(modifier = Modifier.height(14.dp))
                             Text(
-                                    text = "Waiting for biometric authentication…",
+                                    text = stringResource(R.string.overlay_waiting_biometrics),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -195,7 +202,11 @@ fun OverlayVaultSheet(
                                             .padding(horizontal = 24.dp, vertical = 28.dp),
                     ) {
                         Text(
-                                text = errorMessage ?: "Biometric authentication cancelled.",
+                                text =
+                                        errorMessage
+                                                ?: stringResource(
+                                                        R.string.overlay_biometric_cancelled
+                                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -206,11 +217,11 @@ fun OverlayVaultSheet(
                         ) {
                             Icon(Icons.Rounded.Fingerprint, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Unlock with Biometrics")
+                            Text(stringResource(R.string.unlock_with_biometrics))
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         TextButton(onClick = onSwitchToMasterPassword) {
-                            Text("Use Master Password instead")
+                            Text(stringResource(R.string.overlay_use_master_password))
                         }
                     }
                 }
@@ -232,7 +243,7 @@ fun OverlayVaultSheet(
                         OutlinedTextField(
                                 value = password,
                                 onValueChange = { password = it },
-                                label = { Text("Master Password") },
+                                label = { Text(stringResource(R.string.master_password_label)) },
                                 singleLine = true,
                                 enabled = !isBusy,
                                 visualTransformation = PasswordVisualTransformation(),
@@ -269,9 +280,9 @@ fun OverlayVaultSheet(
                                         color = MaterialTheme.colorScheme.onPrimary,
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Deriving key…")
+                                Text(stringResource(R.string.overlay_deriving_key))
                             } else {
-                                Text("Unlock Vault")
+                                Text(stringResource(R.string.overlay_unlock_vault))
                             }
                         }
                     }
@@ -284,14 +295,14 @@ fun OverlayVaultSheet(
                                             .padding(horizontal = 24.dp, vertical = 28.dp),
                     ) {
                         Text(
-                                text = "Sign in and set up your Master Password in shh first.",
+                                text = stringResource(R.string.overlay_needs_setup),
                                 style = MaterialTheme.typography.bodyMedium,
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         OutlinedButton(
                                 onClick = onOpenMainApp,
                                 modifier = Modifier.fillMaxWidth(),
-                        ) { Text("Open shh") }
+                        ) { Text(stringResource(R.string.overlay_open_main_app)) }
                     }
                 }
                 OverlayUnlockState.UNLOCKED -> {
@@ -307,12 +318,18 @@ fun OverlayVaultSheet(
                     OutlinedTextField(
                             value = searchQuery,
                             onValueChange = onSearchQueryChange,
-                            placeholder = { Text("Filter by title…") },
+                            placeholder = {
+                                Text(stringResource(R.string.overlay_filter_placeholder))
+                            },
                             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                             trailingIcon = {
                                 if (searchQuery.isNotEmpty()) {
                                     IconButton(onClick = { onSearchQueryChange("") }) {
-                                        Icon(Icons.Rounded.Clear, contentDescription = "Clear")
+                                        Icon(
+                                                Icons.Rounded.Clear,
+                                                contentDescription =
+                                                        stringResource(R.string.action_clear),
+                                        )
                                     }
                                 }
                             },
@@ -329,7 +346,7 @@ fun OverlayVaultSheet(
                             Tab(
                                     selected = activeTab == tab,
                                     onClick = { onSelectTab(tab) },
-                                    text = { Text(tab.label) },
+                                    text = { Text(stringResource(tab.labelRes)) },
                             )
                         }
                     }
@@ -341,11 +358,19 @@ fun OverlayVaultSheet(
                         ) {
                             Text(
                                     text =
-                                            if (searchQuery.isNotBlank()) {
-                                                "No matching ${activeTab.label.lowercase()}"
-                                            } else {
-                                                "No ${activeTab.label.lowercase()} in vault"
-                                            },
+                                            stringResource(
+                                                    when {
+                                                        searchQuery.isNotBlank() &&
+                                                                activeTab == VaultTab.PASSWORDS ->
+                                                                R.string
+                                                                        .overlay_no_matching_passwords
+                                                        searchQuery.isNotBlank() ->
+                                                                R.string.overlay_no_matching_notes
+                                                        activeTab == VaultTab.PASSWORDS ->
+                                                                R.string.overlay_no_passwords
+                                                        else -> R.string.overlay_no_notes
+                                                    },
+                                            ),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -389,8 +414,8 @@ fun OverlayVaultSheet(
         AlertDialog(
                 onDismissRequest = { itemToDelete = null },
                 properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
-                title = { Text("Delete item?") },
-                text = { Text("\"${current.title}\" will be removed across synced devices.") },
+                title = { Text(stringResource(R.string.delete_dialog_title)) },
+                text = { Text(stringResource(R.string.delete_dialog_message, current.title)) },
                 confirmButton = {
                     TextButton(
                             onClick = {
@@ -398,11 +423,16 @@ fun OverlayVaultSheet(
                                 onDeleteItem(current.id)
                             },
                     ) {
-                        Text("Delete", color = MaterialTheme.colorScheme.error)
+                        Text(
+                                stringResource(R.string.action_delete),
+                                color = MaterialTheme.colorScheme.error,
+                        )
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { itemToDelete = null }) { Text("Cancel") }
+                    TextButton(onClick = { itemToDelete = null }) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
                 },
         )
     }
@@ -474,7 +504,7 @@ private fun OverlayPasswordRow(
             ) {
                 Icon(
                         imageVector = Icons.Rounded.Edit,
-                        contentDescription = "Edit",
+                        contentDescription = stringResource(R.string.action_edit),
                         modifier = Modifier.size(18.dp),
                 )
             }
@@ -484,7 +514,7 @@ private fun OverlayPasswordRow(
             ) {
                 Icon(
                         imageVector = Icons.Rounded.Delete,
-                        contentDescription = "Delete",
+                        contentDescription = stringResource(R.string.action_delete),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(18.dp),
                 )
@@ -528,7 +558,11 @@ private fun OverlayNoteRow(
                         modifier = Modifier.weight(1f),
                 )
                 Text(
-                        text = if (isExpanded) "Hide" else "Reveal",
+                        text =
+                                stringResource(
+                                        if (isExpanded) R.string.action_hide
+                                        else R.string.action_reveal,
+                                ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                 )
@@ -560,7 +594,10 @@ private fun OverlayNoteRow(
                                     modifier = Modifier.size(16.dp),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Delete", color = MaterialTheme.colorScheme.error)
+                            Text(
+                                    stringResource(R.string.action_delete),
+                                    color = MaterialTheme.colorScheme.error,
+                            )
                         }
                         TextButton(onClick = onEdit) {
                             Icon(
@@ -569,7 +606,7 @@ private fun OverlayNoteRow(
                                     modifier = Modifier.size(16.dp),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Edit")
+                            Text(stringResource(R.string.action_edit))
                         }
                         TextButton(onClick = onCopy) {
                             Icon(
@@ -578,7 +615,7 @@ private fun OverlayNoteRow(
                                     modifier = Modifier.size(16.dp),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Copy")
+                            Text(stringResource(R.string.action_copy))
                         }
                     }
                 }

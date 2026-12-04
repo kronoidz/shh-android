@@ -40,12 +40,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.kronoidz.shh.R
 
 @Composable
 fun MasterPasswordUnlockScreen(
@@ -89,7 +91,7 @@ fun MasterPasswordUnlockScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                    text = "Unlock shh",
+                    text = stringResource(R.string.unlock_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
             )
@@ -112,7 +114,7 @@ fun MasterPasswordUnlockScreen(
                 ) {
                     Icon(Icons.Rounded.Fingerprint, contentDescription = null)
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text("Unlock with Biometrics")
+                    Text(stringResource(R.string.unlock_with_biometrics))
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -121,7 +123,7 @@ fun MasterPasswordUnlockScreen(
             OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("Master Password") },
+                    label = { Text(stringResource(R.string.master_password_label)) },
                     singleLine = true,
                     enabled = !isBusy,
                     visualTransformation =
@@ -149,7 +151,10 @@ fun MasterPasswordUnlockScreen(
                                             if (showPassword) Icons.Rounded.VisibilityOff
                                             else Icons.Rounded.Visibility,
                                     contentDescription =
-                                            if (showPassword) "Hide password" else "Show password",
+                                            stringResource(
+                                                    if (showPassword) R.string.action_hide_password
+                                                    else R.string.action_show_password,
+                                            ),
                             )
                         }
                     },
@@ -168,7 +173,7 @@ fun MasterPasswordUnlockScreen(
                             enabled = !isBusy,
                     )
                     Text(
-                            text = "Enable Biometric / Device Credential quick unlock",
+                            text = stringResource(R.string.unlock_enable_biometrics),
                             style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -215,9 +220,9 @@ fun MasterPasswordUnlockScreen(
                             color = MaterialTheme.colorScheme.onPrimary,
                     )
                     Spacer(modifier = Modifier.width(12.dp))
-                    Text("Unlocking…")
+                    Text(stringResource(R.string.unlock_unlocking))
                 } else {
-                    Text("Unlock with Master Password")
+                    Text(stringResource(R.string.unlock_with_master_password))
                 }
             }
 
@@ -227,7 +232,7 @@ fun MasterPasswordUnlockScreen(
                     onClick = onSignOut,
                     enabled = !isBusy,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
-            ) { Text("Sign out") }
+            ) { Text(stringResource(R.string.action_sign_out)) }
         }
     }
 }

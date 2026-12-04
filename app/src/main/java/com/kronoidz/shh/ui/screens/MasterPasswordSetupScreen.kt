@@ -36,12 +36,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.kronoidz.shh.R
 
 @Composable
 fun MasterPasswordSetupScreen(
@@ -78,7 +80,7 @@ fun MasterPasswordSetupScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                    text = "Create Master Password",
+                    text = stringResource(R.string.setup_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
             )
@@ -87,7 +89,10 @@ fun MasterPasswordSetupScreen(
 
             Text(
                     text =
-                            "Signed in as ${userEmail ?: "Google user"}. Your Master Password derives your encryption key with Argon2id and never leaves this device.",
+                            stringResource(
+                                    R.string.setup_subtitle,
+                                    userEmail ?: stringResource(R.string.setup_default_user),
+                            ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -97,7 +102,7 @@ fun MasterPasswordSetupScreen(
             OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("Master Password (min 8 chars)") },
+                    label = { Text(stringResource(R.string.setup_password_label)) },
                     singleLine = true,
                     enabled = !isBusy,
                     visualTransformation =
@@ -115,7 +120,10 @@ fun MasterPasswordSetupScreen(
                                             if (showPassword) Icons.Rounded.VisibilityOff
                                             else Icons.Rounded.Visibility,
                                     contentDescription =
-                                            if (showPassword) "Hide password" else "Show password",
+                                            stringResource(
+                                                    if (showPassword) R.string.action_hide_password
+                                                    else R.string.action_show_password,
+                                            ),
                             )
                         }
                     },
@@ -127,7 +135,7 @@ fun MasterPasswordSetupScreen(
             OutlinedTextField(
                     value = confirmPassword,
                     onValueChange = { confirmPassword = it },
-                    label = { Text("Confirm Master Password") },
+                    label = { Text(stringResource(R.string.setup_confirm_password_label)) },
                     singleLine = true,
                     enabled = !isBusy,
                     visualTransformation =
@@ -153,8 +161,7 @@ fun MasterPasswordSetupScreen(
                             enabled = !isBusy,
                     )
                     Text(
-                            text =
-                                    "Enable Biometric / Device Credential quick unlock (Android Keystore)",
+                            text = stringResource(R.string.setup_enable_biometrics),
                             style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -194,9 +201,9 @@ fun MasterPasswordSetupScreen(
                             color = MaterialTheme.colorScheme.onPrimary,
                     )
                     Spacer(modifier = Modifier.width(12.dp))
-                    Text("Deriving Key (Argon2id)…")
+                    Text(stringResource(R.string.setup_deriving_key))
                 } else {
-                    Text("Create Encrypted Vault")
+                    Text(stringResource(R.string.setup_create_vault))
                 }
             }
 
@@ -206,7 +213,7 @@ fun MasterPasswordSetupScreen(
                     onClick = onSignOut,
                     enabled = !isBusy,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
-            ) { Text("Sign out") }
+            ) { Text(stringResource(R.string.action_sign_out)) }
         }
     }
 }

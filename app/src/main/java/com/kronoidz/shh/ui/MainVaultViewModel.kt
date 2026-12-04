@@ -1,9 +1,11 @@
 package com.kronoidz.shh.ui
 
 import android.app.Application
+import androidx.annotation.StringRes
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.kronoidz.shh.R
 import com.kronoidz.shh.ShhApplication
 import com.kronoidz.shh.crypto.VaultCrypto
 import com.kronoidz.shh.data.DecryptedVaultItem
@@ -15,9 +17,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-enum class VaultTab(val label: String) {
-    PASSWORDS("Passwords"),
-    NOTES("Notes"),
+enum class VaultTab(@StringRes val labelRes: Int) {
+    PASSWORDS(R.string.tab_passwords),
+    NOTES(R.string.tab_notes),
 }
 
 sealed interface MainScreenState {
@@ -123,7 +125,8 @@ class MainVaultViewModel(application: Application) : AndroidViewModel(applicatio
             _isBusy.value = true
             clearMessages()
             authManager.signInWithGoogle(activity).onFailure {
-                _errorMessage.value = it.message ?: "Google Sign-In failed."
+                _errorMessage.value =
+                        it.message ?: app.getString(R.string.error_google_signin_failed)
             }
             _isBusy.value = false
         }
@@ -137,11 +140,11 @@ class MainVaultViewModel(application: Application) : AndroidViewModel(applicatio
     ) {
         if (_isBusy.value) return
         if (password.length < 8) {
-            _errorMessage.value = "Master Password must be at least 8 characters."
+            _errorMessage.value = app.getString(R.string.error_master_password_length)
             return
         }
         if (password != confirmPassword) {
-            _errorMessage.value = "Passwords do not match."
+            _errorMessage.value = app.getString(R.string.error_passwords_mismatch)
             return
         }
 
@@ -160,7 +163,7 @@ class MainVaultViewModel(application: Application) : AndroidViewModel(applicatio
                 }
             } catch (t: Throwable) {
                 VaultCrypto.wipe(vaultKey)
-                _errorMessage.value = t.message ?: "Failed to initialize vault."
+                _errorMessage.value = t.message ?: app.getString(R.string.error_init_vault)
             } finally {
                 VaultCrypto.wipe(passwordChars)
                 _isBusy.value = false
@@ -189,7 +192,7 @@ class MainVaultViewModel(application: Application) : AndroidViewModel(applicatio
                 }
             } catch (_: Throwable) {
                 VaultCrypto.wipe(vaultKey)
-                _errorMessage.value = "Incorrect Master Password."
+                _errorMessage.value = app.getString(R.string.error_incorrect_master_password)
             } finally {
                 VaultCrypto.wipe(passwordChars)
                 _isBusy.value = false
@@ -200,20 +203,20 @@ class MainVaultViewModel(application: Application) : AndroidViewModel(applicatio
     fun triggerBiometricUnlock(activity: FragmentActivity) {
         val uid = currentUser.value?.uid ?: return
         if (!biometricManager.canAuthenticate()) {
-            _errorMessage.value = "Biometric or device credential authentication is unavailable."
+            _errorMessage.value = app.getString(R.string.error_biometrics_unavailable)
             return
         }
         val cryptoObject = biometricManager.createDecryptCryptoObject(uid)
         if (cryptoObject == null) {
-            _errorMessage.value = "Biometric key needs Master Password re-enrollment."
+            _errorMessage.value = app.getString(R.string.error_biometric_reenroll)
             return
         }
 
         clearMessages()
         val promptInfo =
                 biometricManager.buildPromptInfo(
-                        title = "Unlock shh",
-                        subtitle = "Authenticate to unwrap your VaultKey",
+                        title = app.getString(R.string.biometric_prompt_unlock_title),
+                        subtitle = app.getString(R.string.biometric_prompt_unlock_subtitle),
                 )
         biometricManager.authenticate(
                 activity = activity,
@@ -234,7 +237,7 @@ class MainVaultViewModel(application: Application) : AndroidViewModel(applicatio
                         } else {
                             biometricManager.clearBiometricVaultKey(uid)
                             _errorMessage.value =
-                                    "Could not unwrap VaultKey. Unlock with Master Password."
+                                    app.getString(R.string.error_biometric_unwrap_main)
                         }
                     }
                 },
@@ -255,15 +258,18 @@ class MainVaultViewModel(application: Application) : AndroidViewModel(applicatio
                 runCatching { biometricManager.createEncryptCryptoObject(uid) }.getOrElse {
                     VaultCrypto.wipe(vaultKey)
                     _statusMessage.value =
-                            "Vault unlocked. Biometric enrollment skipped: ${it.message}"
+                            app.getString(
+                                    R.string.status_biometric_skipped,
+                                    it.message ?: "",
+                            )
                     return
                 }
 
         val promptInfo =
                 biometricManager.buildPromptInfo(
-                        title = "Enable Quick Unlock",
-                        subtitle = "Bind your VaultKey to device biometrics",
-                        negativeButtonText = "Skip",
+                        title = app.getString(R.string.biometric_prompt_enroll_title),
+                        subtitle = app.getString(R.string.biometric_prompt_enroll_subtitle),
+                        negativeButtonText = app.getString(R.string.biometric_prompt_skip),
                 )
 
         biometricManager.authenticate(
@@ -273,9 +279,10 @@ class MainVaultViewModel(application: Application) : AndroidViewModel(applicatio
                 onSuccess = { cipher ->
                     try {
                         biometricManager.saveWrappedVaultKey(uid, cipher, vaultKey)
-                        _statusMessage.value = "Biometric quick unlock enabled."
+                        _statusMessage.value = app.getString(R.string.status_biometric_enabled)
                     } catch (t: Throwable) {
-                        _errorMessage.value = "Failed to bind VaultKey: ${t.message}"
+                        _errorMessage.value =
+                                app.getString(R.string.error_bind_vault_key, t.message ?: "")
                     } finally {
                         VaultCrypto.wipe(vaultKey)
                     }
@@ -292,12 +299,15 @@ class MainVaultViewModel(application: Application) : AndroidViewModel(applicatio
             url: String?,
     ) {
         if (title.isBlank() || password.isEmpty()) {
-            _errorMessage.value = "Title and password are required."
+            _errorMessage.value = app.getString(R.string.error_title_password_required)
             return
         }
         viewModelScope.launch {
             runCatching { sessionManager.savePasswordItem(itemId, title, username, password, url) }
-                    .onFailure { _errorMessage.value = it.message ?: "Failed to save password." }
+                    .onFailure {
+                        _errorMessage.value =
+                                it.message ?: app.getString(R.string.error_save_password)
+                    }
         }
     }
 
@@ -307,19 +317,19 @@ class MainVaultViewModel(application: Application) : AndroidViewModel(applicatio
             content: String,
     ) {
         if (title.isBlank() || content.isBlank()) {
-            _errorMessage.value = "Title and note content are required."
+            _errorMessage.value = app.getString(R.string.error_title_note_required)
             return
         }
         viewModelScope.launch {
             runCatching { sessionManager.saveNoteItem(itemId, title, content) }.onFailure {
-                _errorMessage.value = it.message ?: "Failed to save note."
+                _errorMessage.value = it.message ?: app.getString(R.string.error_save_note)
             }
         }
     }
 
     fun deleteItem(itemId: String) {
         runCatching { sessionManager.deleteItem(itemId) }.onFailure {
-            _errorMessage.value = it.message ?: "Failed to delete item."
+            _errorMessage.value = it.message ?: app.getString(R.string.error_delete_item)
         }
     }
 

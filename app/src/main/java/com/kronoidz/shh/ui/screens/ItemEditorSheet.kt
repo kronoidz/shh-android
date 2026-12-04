@@ -33,12 +33,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.SecureFlagPolicy
+import com.kronoidz.shh.R
 import com.kronoidz.shh.crypto.VaultCrypto
 import com.kronoidz.shh.data.DecryptedVaultItem
 import com.kronoidz.shh.data.VaultItemType
@@ -109,13 +111,17 @@ fun ItemEditorSheet(
         ) {
             Text(
                     text =
-                            when {
-                                editingItem != null && type == VaultItemType.PASSWORD ->
-                                        "Edit Password"
-                                editingItem != null && type == VaultItemType.NOTE -> "Edit Note"
-                                type == VaultItemType.PASSWORD -> "New Password"
-                                else -> "New Secret Note"
-                            },
+                            stringResource(
+                                    when {
+                                        editingItem != null && type == VaultItemType.PASSWORD ->
+                                                R.string.editor_edit_password
+                                        editingItem != null && type == VaultItemType.NOTE ->
+                                                R.string.editor_edit_note
+                                        type == VaultItemType.PASSWORD ->
+                                                R.string.editor_new_password
+                                        else -> R.string.editor_new_note
+                                    },
+                            ),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
             )
@@ -123,7 +129,7 @@ fun ItemEditorSheet(
             OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Title") },
+                    label = { Text(stringResource(R.string.editor_title_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
             )
@@ -132,7 +138,7 @@ fun ItemEditorSheet(
                 OutlinedTextField(
                         value = username,
                         onValueChange = { username = it },
-                        label = { Text("Username / Email (optional)") },
+                        label = { Text(stringResource(R.string.editor_username_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                 )
@@ -140,7 +146,7 @@ fun ItemEditorSheet(
                 OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Password") },
+                        label = { Text(stringResource(R.string.editor_password_label)) },
                         singleLine = true,
                         visualTransformation =
                                 if (showPassword) VisualTransformation.None
@@ -155,7 +161,10 @@ fun ItemEditorSheet(
                                 ) {
                                     Icon(
                                             imageVector = Icons.Rounded.AutoAwesome,
-                                            contentDescription = "Generate strong password",
+                                            contentDescription =
+                                                    stringResource(
+                                                            R.string.editor_generate_password
+                                                    ),
                                     )
                                 }
                                 IconButton(onClick = { showPassword = !showPassword }) {
@@ -164,8 +173,13 @@ fun ItemEditorSheet(
                                                     if (showPassword) Icons.Rounded.VisibilityOff
                                                     else Icons.Rounded.Visibility,
                                             contentDescription =
-                                                    if (showPassword) "Hide password"
-                                                    else "Show password",
+                                                    stringResource(
+                                                            if (showPassword) {
+                                                                R.string.action_hide_password
+                                                            } else {
+                                                                R.string.action_show_password
+                                                            },
+                                                    ),
                                     )
                                 }
                             }
@@ -176,7 +190,7 @@ fun ItemEditorSheet(
                 OutlinedTextField(
                         value = url,
                         onValueChange = { url = it },
-                        label = { Text("URL / App (optional)") },
+                        label = { Text(stringResource(R.string.editor_url_label)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                         modifier = Modifier.fillMaxWidth(),
@@ -185,7 +199,7 @@ fun ItemEditorSheet(
                 OutlinedTextField(
                         value = noteContent,
                         onValueChange = { noteContent = it },
-                        label = { Text("Secret Note Content") },
+                        label = { Text(stringResource(R.string.editor_note_content_label)) },
                         minLines = 5,
                         maxLines = 12,
                         modifier = Modifier.fillMaxWidth(),
@@ -201,7 +215,7 @@ fun ItemEditorSheet(
                 OutlinedButton(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f),
-                ) { Text("Cancel") }
+                ) { Text(stringResource(R.string.action_cancel)) }
 
                 val canSave =
                         if (type == VaultItemType.PASSWORD) {
@@ -220,7 +234,7 @@ fun ItemEditorSheet(
                         },
                         enabled = canSave,
                         modifier = Modifier.weight(1f),
-                ) { Text("Save Encrypted") }
+                ) { Text(stringResource(R.string.editor_save_encrypted)) }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
