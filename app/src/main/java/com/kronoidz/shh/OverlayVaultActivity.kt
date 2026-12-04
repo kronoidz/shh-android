@@ -73,6 +73,9 @@ class OverlayVaultActivity : FragmentActivity() {
                                 Toast.makeText(this, "Note copied", Toast.LENGTH_SHORT).show()
                             }
                         },
+                        onSavePassword = viewModel::savePasswordItem,
+                        onSaveNote = viewModel::saveNoteItem,
+                        onDeleteItem = viewModel::deleteItem,
                         onRetryBiometrics = { viewModel.startBiometricUnlock(this) },
                         onSwitchToMasterPassword = viewModel::switchToMasterPasswordFallback,
                         onUnlockWithMasterPassword = viewModel::unlockWithMasterPassword,

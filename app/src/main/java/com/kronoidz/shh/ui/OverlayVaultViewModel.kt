@@ -82,6 +82,53 @@ class OverlayVaultViewModel(application: Application) : AndroidViewModel(applica
         _expandedNoteId.value = if (_expandedNoteId.value == noteId) null else noteId
     }
 
+    fun savePasswordItem(
+            itemId: String? = null,
+            title: String,
+            username: String?,
+            password: String,
+            url: String?,
+    ) {
+        if (title.isBlank() || password.isEmpty()) {
+            _errorMessage.value = "Title and password are required."
+            return
+        }
+        viewModelScope.launch {
+            _errorMessage.value = null
+            runCatching { sessionManager.savePasswordItem(itemId, title, username, password, url) }
+                    .onFailure { _errorMessage.value = it.message ?: "Failed to save password." }
+        }
+    }
+
+    fun saveNoteItem(
+            itemId: String? = null,
+            title: String,
+            content: String,
+    ) {
+        if (title.isBlank() || content.isBlank()) {
+            _errorMessage.value = "Title and note content are required."
+            return
+        }
+        viewModelScope.launch {
+            _errorMessage.value = null
+            runCatching { sessionManager.saveNoteItem(itemId, title, content) }.onFailure {
+                _errorMessage.value = it.message ?: "Failed to save note."
+            }
+        }
+    }
+
+    fun deleteItem(itemId: String) {
+        _errorMessage.value = null
+        runCatching {
+            sessionManager.deleteItem(itemId)
+            if (_expandedNoteId.value == itemId) {
+                _expandedNoteId.value = null
+            }
+        }.onFailure {
+            _errorMessage.value = it.message ?: "Failed to delete item."
+        }
+    }
+
     fun startBiometricUnlock(activity: FragmentActivity) {
         val user = sessionManager.currentUser.value
         if (user == null) {

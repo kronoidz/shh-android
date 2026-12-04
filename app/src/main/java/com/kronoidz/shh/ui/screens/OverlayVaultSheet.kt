@@ -21,13 +21,17 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -63,8 +67,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import com.kronoidz.shh.data.DecryptedVaultItem
+import com.kronoidz.shh.data.VaultItemType
 import com.kronoidz.shh.ui.OverlayUnlockState
 import com.kronoidz.shh.ui.VaultTab
 
@@ -83,6 +89,15 @@ fun OverlayVaultSheet(
         onPasswordTap: (DecryptedVaultItem.PasswordItem) -> Unit,
         onNoteTap: (String) -> Unit,
         onCopyNoteContent: (DecryptedVaultItem.NoteItem) -> Unit,
+        onSavePassword:
+                (
+                        id: String?,
+                        title: String,
+                        username: String?,
+                        password: String,
+                        url: String?) -> Unit,
+        onSaveNote: (id: String?, title: String, content: String) -> Unit,
+        onDeleteItem: (id: String) -> Unit,
         onRetryBiometrics: () -> Unit,
         onSwitchToMasterPassword: () -> Unit,
         onUnlockWithMasterPassword: (String) -> Unit,
@@ -91,6 +106,8 @@ fun OverlayVaultSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val searchFocusRequester = remember { FocusRequester() }
+    var editorTarget by remember { mutableStateOf<EditorMode?>(null) }
+    var itemToDelete by remember { mutableStateOf<DecryptedVaultItem?>(null) }
 
     LaunchedEffect(unlockState) {
         if (unlockState == OverlayUnlockState.UNLOCKED) {
@@ -130,7 +147,27 @@ fun OverlayVaultSheet(
                         text = "shh Quick Vault",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
                 )
+                if (unlockState == OverlayUnlockState.UNLOCKED) {
+                    IconButton(
+                            onClick = {
+                                editorTarget =
+                                        when (activeTab) {
+                                            VaultTab.PASSWORDS ->
+                                                    EditorMode.Create(VaultItemType.PASSWORD)
+                                            VaultTab.NOTES -> EditorMode.Create(VaultItemType.NOTE)
+                                        }
+                            },
+                    ) {
+                        Icon(
+                                imageVector = Icons.Rounded.Add,
+                                contentDescription =
+                                        if (activeTab == VaultTab.PASSWORDS) "Add password"
+                                        else "Add note",
+                        )
+                    }
+                }
             }
 
             when (unlockState) {
@@ -258,6 +295,15 @@ fun OverlayVaultSheet(
                     }
                 }
                 OverlayUnlockState.UNLOCKED -> {
+                    if (!errorMessage.isNullOrBlank()) {
+                        Text(
+                                text = errorMessage,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        )
+                    }
+
                     OutlinedTextField(
                             value = searchQuery,
                             onValueChange = onSearchQueryChange,
@@ -318,6 +364,8 @@ fun OverlayVaultSheet(
                                             OverlayPasswordRow(
                                                     item = item,
                                                     onTap = { onPasswordTap(item) },
+                                                    onEdit = { editorTarget = EditorMode.Edit(item) },
+                                                    onDelete = { itemToDelete = item },
                                             )
                                     is DecryptedVaultItem.NoteItem ->
                                             OverlayNoteRow(
@@ -325,6 +373,8 @@ fun OverlayVaultSheet(
                                                     isExpanded = expandedNoteId == item.id,
                                                     onTap = { onNoteTap(item.id) },
                                                     onCopy = { onCopyNoteContent(item) },
+                                                    onEdit = { editorTarget = EditorMode.Edit(item) },
+                                                    onDelete = { itemToDelete = item },
                                             )
                                 }
                             }
@@ -334,12 +384,51 @@ fun OverlayVaultSheet(
             }
         }
     }
+
+    itemToDelete?.let { current ->
+        AlertDialog(
+                onDismissRequest = { itemToDelete = null },
+                properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
+                title = { Text("Delete item?") },
+                text = { Text("\"${current.title}\" will be removed across synced devices.") },
+                confirmButton = {
+                    TextButton(
+                            onClick = {
+                                itemToDelete = null
+                                onDeleteItem(current.id)
+                            },
+                    ) {
+                        Text("Delete", color = MaterialTheme.colorScheme.error)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { itemToDelete = null }) { Text("Cancel") }
+                },
+        )
+    }
+
+    editorTarget?.let { mode ->
+        ItemEditorSheet(
+                mode = mode,
+                onDismiss = { editorTarget = null },
+                onSavePassword = { id, title, username, password, url ->
+                    onSavePassword(id, title, username, password, url)
+                    editorTarget = null
+                },
+                onSaveNote = { id, title, content ->
+                    onSaveNote(id, title, content)
+                    editorTarget = null
+                },
+        )
+    }
 }
 
 @Composable
 private fun OverlayPasswordRow(
         item: DecryptedVaultItem.PasswordItem,
         onTap: () -> Unit,
+        onEdit: () -> Unit,
+        onDelete: () -> Unit,
 ) {
     Card(
             colors =
@@ -351,7 +440,7 @@ private fun OverlayPasswordRow(
     ) {
         Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                modifier = Modifier.padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
         ) {
             Icon(
                     imageVector = Icons.Rounded.Key,
@@ -379,11 +468,27 @@ private fun OverlayPasswordRow(
                     )
                 }
             }
-            Text(
-                    text = "Tap to copy",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-            )
+            IconButton(
+                    onClick = onEdit,
+                    modifier = Modifier.size(36.dp),
+            ) {
+                Icon(
+                        imageVector = Icons.Rounded.Edit,
+                        contentDescription = "Edit",
+                        modifier = Modifier.size(18.dp),
+                )
+            }
+            IconButton(
+                    onClick = onDelete,
+                    modifier = Modifier.size(36.dp),
+            ) {
+                Icon(
+                        imageVector = Icons.Rounded.Delete,
+                        contentDescription = "Delete",
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(18.dp),
+                )
+            }
         }
     }
 }
@@ -394,6 +499,8 @@ private fun OverlayNoteRow(
         isExpanded: Boolean,
         onTap: () -> Unit,
         onCopy: () -> Unit,
+        onEdit: () -> Unit,
+        onDelete: () -> Unit,
 ) {
     Card(
             colors =
@@ -445,6 +552,25 @@ private fun OverlayNoteRow(
                             horizontalArrangement = Arrangement.End,
                             modifier = Modifier.fillMaxWidth(),
                     ) {
+                        TextButton(onClick = onDelete) {
+                            Icon(
+                                    imageVector = Icons.Rounded.Delete,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Delete", color = MaterialTheme.colorScheme.error)
+                        }
+                        TextButton(onClick = onEdit) {
+                            Icon(
+                                    imageVector = Icons.Rounded.Edit,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Edit")
+                        }
                         TextButton(onClick = onCopy) {
                             Icon(
                                     imageVector = Icons.Rounded.ContentCopy,
